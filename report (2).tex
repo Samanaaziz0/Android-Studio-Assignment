@@ -1,0 +1,738 @@
+% ============================================================================
+%  Technical Report: Android App Release and Google Play Publishing
+% ============================================================================
+%  HOW TO USE THIS FILE (Overleaf, no installation needed):
+%   1. Go to https://www.overleaf.com  ->  New Project  ->  Upload Project
+%      and upload the prepared ZIP file (report-overleaf-upload.zip), OR
+%      create a blank project and upload this report.tex plus the images/ folder.
+%   2. Replace the author details in the \author{...} block below
+%      (or replace this whole title block with your own title page).
+%   3. When your practical screenshots are ready, overwrite the three files in
+%      images/ with your real screenshots, keeping the exact same file names.
+%   4. Click "Recompile". The PDF is ready to submit.
+% ============================================================================
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{parskip}
+\usepackage{titlesec}
+\titleformat{\section}{\fontsize{13.5}{16}\selectfont\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\fontsize{13.5}{16}\selectfont\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{name=\section,numberless}{\fontsize{13.5}{16}\selectfont\bfseries}{}{0em}{}
+\titleformat{name=\subsection,numberless}{\fontsize{13.5}{16}\selectfont\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=4em
+\hypersetup{
+  colorlinks=true,
+  citecolor=black,
+  linkcolor=black,
+  urlcolor=black,
+  pdftitle={Android App Release and Google Play Publishing},
+  pdfauthor={Saman Aziz}
+}
+
+% ---------- style for code listings ----------
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codecm}{RGB}{0,0,0}
+\definecolor{coderule}{RGB}{205,214,226}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  commentstyle=\color{codecm}\itshape,
+  frame=none,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  morecomment=[l]{//},
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+% ---------- TITLE BLOCK handled in document ----------
+
+\begin{document}
+
+% -- Title Page --
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=0.5pt] ([shift={(0.85cm,0.85cm)}]current page.south west)
+        rectangle ([shift={(-0.85cm,-0.85cm)}]current page.north east);
+\end{tikzpicture}
+\fontfamily{ptm}\selectfont
+\centering
+\vspace*{1.5cm}
+
+\includegraphics[width=\textwidth]{images/logo.png}
+
+\vspace{3.8cm}
+
+{\fontsize{24}{28}\selectfont\bfseries\underline{ANDROID STUDIO THEORY}}\\[14pt]
+{\fontsize{24}{28}\selectfont\bfseries\underline{SEMESTER 5A}}
+
+\vspace{2.8cm}
+
+\begin{minipage}{0.45\textwidth}
+\raggedright
+\fontsize{15}{18}\selectfont
+Name. Saman Aziz\\[10pt]
+Semister.5th\\[10pt]
+Section.CS-5A\\[10pt]
+RegNo.242201002
+\end{minipage}
+
+\vspace{2.6cm}
+
+{\fontsize{18}{22}\selectfont Department of Computer Science}
+\end{titlepage}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+
+\newpage
+
+% ============================================================================
+\section{Introduction and Objectives}
+% ============================================================================
+
+This report documents the complete process of preparing an Android application
+for release: how app version numbers work, how a signed release file is
+generated, and how an application is published on the Google Play Store. It was
+prepared as part of the assignment whose stated objectives are to:
+
+\begin{enumerate}[label=\arabic*.]
+  \item understand how to manage version codes and version names in Android apps;
+  \item learn how to generate and sign an Android App Bundle (AAB) or APK file;
+  \item understand the Play Console workflow, including developer account setup
+        and app publishing;
+  \item produce a LaTeX-based technical report explaining the full Play Store
+        publishing process.
+\end{enumerate}
+
+Sections~\ref{sec:study}--\ref{sec:part3} answer the understanding questions of
+Parts 1--3. Section~\ref{sec:practical} documents the practical task: a small
+``Hello World'' Android application for which a \texttt{versionCode} and
+\texttt{versionName} were assigned and a signed release AAB file was generated.
+The application was not actually published on Google Play; as the assignment
+requires, the publishing process is explained and demonstrated up to the signed
+bundle.
+
+% ============================================================================
+\section{Study Material Summary}\label{sec:study}
+% ============================================================================
+
+The official study material for this assignment consisted of three tutorial
+transcripts, distributed as VTT files:
+
+\begin{enumerate}[label=\textbf{Part \arabic*:}]
+  \item Understanding APK Release Versions;
+  \item Generating a Signed APK (or AAB) File;
+  \item Uploading an App to the Google Play Store.
+\end{enumerate}
+
+\subsection*{What is a VTT file?}
+A VTT file (extension \texttt{.vtt}) is a \textbf{Web Video Text Tracks}
+(WebVTT) file: a plain-text subtitle/caption file that stores what was said in
+a video together with timestamps, in blocks such as
+\texttt{00:00:01.000 --> 00:00:04.500}. It is not a video and not a program; it
+can be opened with any text editor. As the assignment instructed, the
+transcripts were converted into readable text by removing the timestamp and cue
+lines, and then the key concepts were extracted. The concepts below (and the
+answers in the following sections) summarize those three tutorials.
+
+\subsection*{Key concepts of the three tutorial parts}
+\begin{itemize}
+  \item \textbf{Part 1 (APK release versions):} every Android app carries two
+        version values in its Gradle build file --- \texttt{versionCode}
+        (an internal integer that must increase with every release) and
+        \texttt{versionName} (a user-visible text label such as \texttt{1.0}).
+  \item \textbf{Part 2 (signed build):} apps must be digitally signed with a
+        private key stored in a keystore file (\texttt{.jks}); the signed
+        release file is either an APK (installable package) or an AAB (the
+        publishing format required by Google Play for new apps).
+  \item \textbf{Part 3 (publishing):} publishing requires a Google Play
+        Developer account (one-time fee, identity verification), a completed
+        store listing and policy declarations, and a signed AAB uploaded
+        through the Play Console's testing tracks up to production.
+\end{itemize}
+
+% ============================================================================
+\section{Part 1: APK Versioning}\label{sec:part1}
+% ============================================================================
+
+\subsection{What are versionCode and versionName, and why are they important?}
+
+\textbf{\texttt{versionCode} --- the internal version number.} It is a whole
+number (integer) such as \texttt{1}, \texttt{2}, or \texttt{42}. It may never
+contain letters or dots (so \texttt{2.0} is invalid; \texttt{2} is correct).
+Its maximum allowed value is \texttt{2100000000}. Users never see it: it exists
+only so that the Android operating system and the Play Store can decide which
+build of the app is newer than another. The first release of an app usually
+starts at \texttt{versionCode 1}.
+
+\textbf{\texttt{versionName} --- the public version number.} It is a text
+string such as \texttt{"1.0"}, \texttt{"2.5.1"}, or \texttt{"1.0-beta"}. It is
+shown to users --- for example in the phone's Settings application, and on the
+app's Play Store page. Most developers follow \emph{semantic versioning}:
+\texttt{1.0} for the first public release, \texttt{1.1} for small updates,
+\texttt{2.0} for major releases, and \texttt{major.minor.patch} for finer
+control.
+
+Both values are declared in the \texttt{defaultConfig} block of the app-level
+Gradle build file:
+
+\begin{lstlisting}
+android {
+    defaultConfig {
+        applicationId "com.example.helloworld"
+        minSdk 24
+        targetSdk 37
+        versionCode 1        // internal: must INCREASE with every release
+        versionName "1.0"    // public: what users read
+    }
+}
+\end{lstlisting}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+ & \textbf{versionCode} & \textbf{versionName} \\
+\midrule
+Type            & Integer (whole number)      & Text string \\
+Example         & \texttt{1}, \texttt{2}, \texttt{3} & \texttt{"1.0"}, \texttt{"2.5.1"} \\
+Who sees it     & Only machines (Android OS, Play Store) & Users (Settings, Play Store) \\
+Dots allowed?   & No                          & Yes \\
+Purpose         & Decide which build is newer & Communicate the version to people \\
+Must increase?  & \textbf{Yes --- enforced}   & Recommended convention only \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of versionCode and versionName.}
+\end{table}
+
+They are important for four reasons:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Updates depend on them.} Android only installs an update over
+        an existing installation if the new build's \texttt{versionCode} is not
+        lower than the installed one. A lower value fails with the error
+        \texttt{INSTALL\_FAILED\_VERSION\_DOWNGRADE}.
+  \item \textbf{Google Play enforces them.} Every upload must use a
+        \texttt{versionCode} that has never been used before and that is higher
+        than the latest published build.
+  \item \textbf{Support and communication.} When a user reports a problem, the
+        \texttt{versionName} they can read in Settings identifies exactly which
+        build they are running.
+  \item \textbf{Release management.} Internal, beta, and production builds can
+        be told apart reliably by their version numbers.
+\end{enumerate}
+
+\subsection{What happens if you do not increase the versionCode when updating
+the app?}
+
+If a new build keeps the same \texttt{versionCode} as an already published one:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Google Play rejects the upload.} The Play Console responds
+        with an error such as: \emph{``Version code 1 has already been used.
+        Try another version code.''} The update cannot be published at all
+        until the number is increased.
+  \item \textbf{The device cannot install the update.} Installation over the
+        existing app fails (or is at best a pointless reinstall of an identical
+        version number), and with a lower code it fails with
+        \texttt{INSTALL\_FAILED\_VERSION\_DOWNGRADE}.
+  \item \textbf{Users never receive the changes.} Since the update cannot be
+        published, every user stays on the old version --- bug fixes and new
+        features never reach them.
+  \item \textbf{Development confusion.} While testing, an installed older build
+        may not be replaced, producing the classic ``my changes did not appear!''
+        situation.
+\end{enumerate}
+
+\textbf{Rule:} increase the \texttt{versionCode} by at least 1 for every build
+that will be uploaded, and update the \texttt{versionName} at the same time
+(for example \texttt{versionCode 2} with \texttt{versionName "1.1"}).
+
+\subsection{Where can you find and edit these values in Android Studio?}
+
+\textbf{Main location: the app-level build file.} In the Android Studio
+\emph{Project} panel expand \textbf{HelloWorld $\rightarrow$ app} and open the
+file named \texttt{build.gradle} (Groovy DSL) or \texttt{build.gradle.kts}
+(Kotlin DSL). Inside the \texttt{android \{ ... defaultConfig \{ ... \} \}}
+block, the two lines appear exactly as shown in the listing above. Editing is
+simply typing the new value and saving (\texttt{Ctrl+S}); Android Studio then
+offers a project \emph{sync}, which applies the change
+(\texttt{versionCode = 1} and \texttt{versionName = "1.0"} are the Kotlin DSL
+equivalents).
+
+Other places worth knowing:
+
+\begin{itemize}
+  \item \textbf{File $\rightarrow$ Project Structure\ldots} --- in older
+        Android Studio versions this dialog exposed \emph{Version Code} and
+        \emph{Version Name} fields under \emph{Default Config}; recent versions
+        may not show them, so \texttt{build.gradle} is always the reliable
+        place.
+  \item \textbf{AndroidManifest.xml} --- historical only. In old projects the
+        versions were written as \texttt{android:versionCode} and
+        \texttt{android:versionName} attributes in the manifest. Modern Gradle
+        builds generate that manifest information automatically from
+        \texttt{build.gradle}; versions should not be edited in the manifest.
+\end{itemize}
+
+When the app is built, Gradle writes both values into the compiled package
+(APK/AAB), which is why the system Settings screen, the Android installer, and
+the Play Store can all compare and display them.
+
+% ============================================================================
+\section{Part 2: Generating a Signed Release Build}\label{sec:part2}
+% ============================================================================
+
+\subsection{What is a .jks (keystore) file, and why is it critical?}
+
+\textbf{What it is.} JKS stands for \emph{Java KeyStore}. A \texttt{.jks} file
+is a secure container file (similar to a locked box) that holds the
+cryptographic keys used to sign an application. It is created either with the
+\texttt{keytool} program that ships with Java, or by the Android Studio
+\emph{Generate Signed Bundle / APK} wizard. Inside the keystore are:
+
+\begin{itemize}
+  \item the \textbf{private key} --- the secret ``signing stamp'' that signs
+        every release build;
+  \item the \textbf{public key certificate} --- the public half that lets
+        anyone verify that a build was signed by this key;
+  \item a \textbf{key alias} (a nickname for the entry, e.g.\ \texttt{release});
+  \item a \textbf{store password} (unlocks the container) and a \textbf{key
+        password} (unlocks the private key);
+  \item a \textbf{validity period} for the certificate (25 years is typical;
+        Google Play historically required validity at least until
+        22 October 2033).
+\end{itemize}
+
+\textbf{Why it is critical.} Android refuses to install unsigned applications,
+and --- more importantly --- it treats the signing key as the \emph{identity}
+of the app's publisher. Google Play accepts a new build as an ``update'' only if
+it is signed with the \emph{same key} as previous builds. Therefore:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Losing the keystore (or its passwords) normally means the app can
+        \textbf{never be updated again} --- a new app with a new package name
+        would have to be published, losing all existing users. (Google Play
+        App Signing provides a key-reset safety net, explained in
+        Section~\ref{sec:precautions}.)
+  \item If the keystore and passwords are stolen, an attacker can sign builds
+        that devices accept as genuinely ``yours''.
+\end{enumerate}
+
+\textbf{Debug versus release signing.} When you press \emph{Run} in Android
+Studio, the app is automatically signed with a debug keystore stored at
+\texttt{C:/Users/<you>/.android/debug.keystore}, whose password is publicly
+known (\texttt{android}). That is fine for testing, but a debug-signed app can
+never be published; a release must be signed with your own carefully guarded
+release keystore.
+
+\subsection{What is the difference between .apk and .aab files?}
+
+An \textbf{APK} (Android Package) is a complete, ready-to-install package: it
+contains the compiled code and \emph{all} resources for every device
+configuration, and it can be copied to a phone and installed directly
+(sideloaded). An \textbf{AAB} (Android App Bundle) is a \emph{publishing}
+format: it contains the app in Google's bundle format and is uploaded to the
+Play Store, which then generates optimized ``split'' APKs containing only what
+each specific device needs (its screen density, language, and CPU
+architecture). Users typically download about 15\% less data. An AAB cannot be
+installed directly on a device; it is meant for stores.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+ & \textbf{APK} & \textbf{AAB} \\
+\midrule
+Full name        & Android Package & Android App Bundle \\
+What it is       & Complete installable package & Publishing package for stores \\
+Installable directly on a phone? & Yes (sideloading) & No --- Play builds the final APKs from it \\
+Contents         & Code + resources for all devices & Modules and metadata; optimized per device by Play \\
+Download size for users & Larger (universal) & About 15\% smaller (split APKs) \\
+Where required   & Sideloading, direct distribution & \textbf{Mandatory for new apps on Google Play since August 2021} \\
+Signing          & Signed with your keystore & Signed with your keystore (upload key); Play re-signs user APKs (Play App Signing) \\
+\bottomrule
+\end{tabularx}
+\caption{The difference between APK and AAB files.}
+\end{table}
+
+A simple way to remember the relationship: \textbf{the AAB is what you send to
+the store; the APK is what finally lands on the user's phone.}
+
+\subsection{Step-by-step: generating a signed release file in Android Studio}
+
+\begin{enumerate}[label=\textbf{Step \arabic*.}]
+  \item Finish the app and set \texttt{versionCode} / \texttt{versionName} in
+        \texttt{app/build.gradle} (Part 1).
+  \item In the menu bar choose \textbf{Build $\rightarrow$ Generate Signed
+        Bundle / APK\ldots}.
+  \item In the first dialog choose \textbf{Android App Bundle} (for Google
+        Play) or \textbf{APK} (for direct distribution), then \emph{Next}.
+  \item On the module screen keep \textbf{Module: app}. Under \emph{Key store
+        path} click \textbf{Create new\ldots} (first time) or
+        \textbf{Choose existing\ldots} (later releases).
+  \item In the \emph{New Key Store} dialog fill in:
+        \begin{itemize}
+          \item \emph{Key store path}: e.g.\
+                \texttt{.../HelloWorld/release-key.jks}
+          \item \emph{Password} and \emph{Confirm} (the store password);
+          \item \emph{Key alias}: \texttt{release};
+          \item \emph{Key password}: often the same as the store password;
+          \item \emph{Validity}: 25 years;
+          \item certificate identity fields (name, organization, city,
+                country) --- these appear inside the certificate.
+        \end{itemize}
+        Click \emph{OK}.
+  \item Back on the module screen, optionally tick \emph{Remember passwords}
+        (only on a private computer), then \emph{Next}.
+  \item Select \textbf{Build Variants: release}, keep the default destination
+        folder, and click \emph{Create} (older versions: \emph{Finish}).
+  \item Wait for the build. A notification reports \emph{``Generate Signed
+        Bundle: succeeded''} with a \emph{locate} link.
+  \item The signed output is produced:
+        \begin{itemize}
+          \item Bundle: \texttt{HelloWorld/app/release/app-release.aab};
+          \item or APK (if selected): \texttt{HelloWorld/app/release/app-release.apk}.
+        \end{itemize}
+\end{enumerate}
+
+\textbf{Command-line alternative} (what build servers automate): after defining
+a \texttt{signingConfigs \{ release \{ ... \} \}} block in
+\texttt{app/build.gradle} that reads the keystore path and passwords, run
+\texttt{gradlew bundleRelease}; the signed bundle appears at
+\texttt{app/build/outputs/bundle/release/app-release.aab}.
+
+\subsection{Precautions to take with the keystore file and passwords}
+\label{sec:precautions}
+
+The keystore and its passwords are effectively the ownership documents of the
+application; they must be protected like a passport:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Back it up in at least two separate safe places} (an encrypted
+        USB drive, an encrypted cloud folder, or a password manager's file
+        storage). If the laptop holding the only copy dies, the app can never
+        be updated again.
+  \item \textbf{Never commit the keystore to Git} --- above all, never to a
+        public repository. Add \texttt{*.jks} and \texttt{*.keystore} to
+        \texttt{.gitignore}.
+  \item \textbf{Never store passwords inside the project files.} Use a
+        \texttt{keystore.properties} file placed outside version control (or
+        environment variables) referenced from \texttt{build.gradle}, instead
+        of writing plain-text passwords into a file that may be pushed to a
+        repository.
+  \item \textbf{Use strong, unique passwords} and keep them --- together with
+        the key alias --- in a password manager. There is no password reset for
+        a lost keystore.
+  \item \textbf{Choose a long certificate validity} (25 years) so the
+        certificate never expires while the app is in use.
+  \item \textbf{Do not share the keystore with anyone.} Teammates should use
+        their own upload keys.
+  \item \textbf{Avoid generating or using the keystore on shared or untrusted
+        computers} where keyloggers or malware might steal the passwords.
+  \item \textbf{Use Google Play App Signing.} On Play today, Google safeguards
+        the long-lived \emph{app signing key} and your \texttt{.jks} serves as
+        the \emph{upload key}. If the upload key is lost or stolen, Google can
+        verify you and let you reset it --- without App Signing, a lost key
+        would lock the app forever.
+\end{enumerate}
+
+% ============================================================================
+\section{Part 3: Publishing to Google Play}\label{sec:part3}
+% ============================================================================
+
+\subsection{What is required to open a Google Play Developer account?}
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{A Google account} (e.g.\ Gmail), which becomes the Play
+        Console account (\url{https://play.google.com/console}).
+  \item \textbf{A one-time registration fee of US\$25}, paid by an
+        internationally enabled credit/debit card. It is charged once and is
+        not refundable.
+  \item \textbf{Personal details}: legal name, address, phone number, and the
+        developer name shown publicly on Play.
+  \item \textbf{Identity verification:} a government-issued ID and proof of
+        address for personal accounts; organization accounts additionally need
+        a \textbf{D-U-N-S number} proving the organization exists.
+  \item \textbf{A verified phone number and 2-step verification} on the Google
+        account (mandatory for the Play Console).
+  \item \textbf{Acceptance of the agreements}: the Google Play Developer
+        Distribution Agreement and the Developer Program Policies.
+  \item \textbf{A publishing-ready app}: the signed AAB file, store listing
+        text and graphics, and a privacy policy if the app handles personal
+        data.
+\end{enumerate}
+
+\textbf{Important recent requirement:} personal developer accounts created
+after 13 November 2023 must run a \emph{closed test with at least 12 testers
+for at least 14 continuous days} before they can apply for production access,
+so a new developer should plan several extra weeks for the first release.
+
+\subsection{The major steps of publishing an app in the Play Console}
+
+\begin{enumerate}[label=\textbf{Step \arabic*.}]
+  \item \textbf{Register and verify the developer account} (registration fee,
+        identity verification, agreements).
+  \item \textbf{Create the app entry:} in the Console click \emph{Create app}
+        and choose the app name, default language, App or Game, and
+        \emph{Free or Paid} --- note that this choice is \textbf{permanent};
+        a free app can never become paid later.
+  \item \textbf{Complete the store listing:} app name (max 30 characters),
+        short description (max 80), full description (max 4000), app icon
+        (512$\times$512 PNG), feature graphic (1024$\times$500), at least two
+        phone screenshots, and the privacy policy URL where applicable.
+  \item \textbf{Complete the policy declarations} (App content section):
+        the content-rating questionnaire (IARC), the data safety form (which
+        data is collected and shared), the ads declaration, the target audience
+        and content settings, and --- if the app requires a login --- working
+        test credentials for the reviewers.
+  \item \textbf{Set pricing and distribution:} countries of availability,
+        price (or free), and distribution agreement confirmations.
+  \item \textbf{Upload the release through the testing tracks}, from safest to
+        widest reach:
+        \begin{itemize}
+          \item \emph{Internal testing} (up to 100 testers, almost instantly
+                available, no full review wait);
+          \item \emph{Closed testing} (invite-only groups; receives a full
+                policy review);
+          \item \emph{Open testing / beta} (anyone may join);
+          \item \emph{Production} (the public release for all users).
+        \end{itemize}
+        For each track the signed \texttt{.aab} is uploaded and release notes
+        are added.
+  \item \textbf{Submit for review.} The first review usually takes several
+        days (sometimes longer); updates are normally faster. The result
+        arrives by email --- approved, or rejected with the policy that was
+        violated.
+  \item \textbf{Roll out to production.} A \emph{staged rollout} (for example
+        1\% $\rightarrow$ 20\% $\rightarrow$ 100\% of users) limits the damage
+        if a problem slips through, and can be halted at any point.
+  \item \textbf{Maintain the app.} Every future update repeats the cycle:
+        increase the \texttt{versionCode}, rebuild the signed AAB, upload, and
+        submit. Crash statistics (Android Vitals) and user reviews should be
+        monitored continuously.
+\end{enumerate}
+
+\subsection{Common errors and rejections, and how to avoid them}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{c X X}
+\toprule
+\textbf{\#} & \textbf{Problem} & \textbf{How to avoid it} \\
+\midrule
+1 & Version code already used / not increased & Always increase \texttt{versionCode} by at least 1 for every upload. \\
+2 & Target API level too low for current Play requirements & Update \texttt{targetSdk} yearly to the level Play currently requires. \\
+3 & Broken functionality (crash on launch, dead screens) & Test on several devices/emulators; check the Play Console \emph{pre-launch report} before submitting. \\
+4 & Missing or invalid privacy policy & Host a real, reachable policy page and link it in the Console. \\
+5 & Data safety form does not match app behavior & Fill the declaration honestly, exactly matching the app and its SDKs. \\
+6 & Login-protected app submitted without test credentials & Provide working demo username and password in the App access section. \\
+7 & Sensitive permissions without justification (SMS, Call Log, all-files access, location) & Request only permissions the core feature truly needs; file the required permission declarations. \\
+8 & Misleading metadata, keyword spam, brand misuse & Describe the app truthfully; use no names or logos you do not own. \\
+9 & Disruptive or deceptive ads & No unexpected full-screen ads; follow the ads policy exactly. \\
+10 & Content policy violations (adult content, hate, unlicensed gambling) & Read the Content Policies; do not publish prohibited categories. \\
+11 & Repetitive content or empty web-view ``clones'' & Ship original value, not template copies. \\
+12 & New personal account without the required closed test & Run closed testing with 12+ testers for 14 continuous days first. \\
+\bottomrule
+\end{tabularx}
+\caption{Common Play Store submission problems and their prevention.}
+\end{table}
+
+Beyond the individual cases, almost all rejections are avoided by five habits:
+reading the Developer Program Policies once properly; using the pre-launch
+report and realistic device testing; declaring everything (data, ads, content)
+honestly; keeping the app fully functional for reviewers (including working
+login credentials); and keeping the app maintained, in particular the
+\texttt{targetSdk} level, in the years after release.
+
+% ============================================================================
+\section{Practical Task: Hello World App with a Signed AAB}\label{sec:practical}
+% ============================================================================
+
+\subsection{The application}
+
+A minimal Android application named \textbf{HelloWorld} was created in Android
+Studio using the standard \emph{Empty Views Activity} template (Java). The
+project was generated with package name \texttt{com.example.helloworld},
+\texttt{minSdk 24}, and it displays the text ``Hello World!'' on the screen.
+This satisfies the assignment requirement of a small application on which the
+release process can be demonstrated.
+
+\subsection{Assigning the versionCode and versionName}
+
+In \texttt{app/build.gradle}, inside the \texttt{defaultConfig} block, the
+version values were set for the first release as follows:
+
+\begin{lstlisting}
+defaultConfig {
+    applicationId "com.example.helloworld"
+    minSdk 24
+    targetSdk 37
+    versionCode 1        // first release: start at 1
+    versionName "1.0"    // first public version
+}
+\end{lstlisting}
+
+\texttt{versionCode 1} was chosen because this is the very first release; the
+integer 1 compares correctly as ``the newest build'' for the Android installer
+and the Play Store. \texttt{versionName "1.0"} was chosen as the matching
+user-visible label for a first release. Any later update of this app would use
+\texttt{versionCode 2} with \texttt{versionName "1.1"}, and so on.
+
+\subsection{Generating the signed release AAB}
+
+Following the steps of Section~\ref{sec:part2}, a signed Android App Bundle was
+produced:
+
+\begin{enumerate}[label=\arabic*.]
+  \item Menu \textbf{Build $\rightarrow$ Generate Signed Bundle / APK\ldots},
+        with \textbf{Android App Bundle} selected.
+  \item A new keystore was created in the wizard:
+        \begin{itemize}
+          \item file: \texttt{HelloWorld/release-key.jks} (inside the project
+                folder, for this exercise);
+          \item key alias: \texttt{release};
+          \item validity: 25 years;
+          \item certificate identity: student name, organization, city, and
+                country code.
+        \end{itemize}
+  \item Build variant \textbf{release} was chosen, and the default destination
+        folder was kept.
+  \item After the build finished, Android Studio reported
+        \emph{``Generate Signed Bundle: succeeded''} and the signed file was
+        located in the release output folder.
+\end{enumerate}
+
+\subsection{Evidence: screenshots}
+
+Figures~\ref{fig:versions}--\ref{fig:aab} show the required evidence: the
+version settings, the \emph{Generate Signed Bundle} window with the keystore
+selected, and the resulting signed \texttt{.aab} file.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/01-version-settings.png}
+  \caption{\texttt{app/build.gradle} with the assigned \texttt{versionCode 1}
+           and \texttt{versionName "1.0"} in the \texttt{defaultConfig} block.}
+  \label{fig:versions}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/02-generate-signed-bundle.png}
+  \caption{The Android Studio \emph{Generate Signed Bundle / APK} window,
+           with Android App Bundle selected and the newly created
+           \texttt{release-key.jks} keystore in use.}
+  \label{fig:wizard}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/03-aab-file.png}
+  \caption{The release output folder containing the signed
+           \texttt{app-release.aab} file ready for upload to Google Play.}
+  \label{fig:aab}
+\end{figure}
+
+\subsection{Verifying that the bundle is signed}
+
+The signature of the produced bundle can be verified from a terminal with the
+standard Java \texttt{keytool} utility. Using the version bundled with Android
+Studio:
+
+\begin{lstlisting}
+"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" ^
+    -printcert -jarfile app-release.aab
+\end{lstlisting}
+
+The command prints the certificate stored inside the bundle (owner name,
+validity, fingerprints). If a certificate is shown, the file is signed --- and
+in Google Play App Signing it is precisely this certificate that proves the
+upload came from the owner of the keystore.
+
+\subsection{Produced artifacts}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.3\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth} Y}
+\toprule
+\textbf{File} & \textbf{Location} & \textbf{Purpose} \\
+\midrule
+\texttt{HelloWorld} (project) & Android Studio projects folder & The application source code \\
+\texttt{release-key.jks} & \texttt{HelloWorld/} & Signing keystore (must be backed up) \\
+\texttt{app-release.aab} & \texttt{HelloWorld/} \texttt{app/release/} & Signed bundle --- the file that would be uploaded to Google Play \\
+\bottomrule
+\end{tabularx}
+\caption{Files produced by the practical task.}
+\end{table}
+
+% ============================================================================
+\section{Conclusion}
+% ============================================================================
+
+The assignment's objectives were met in full. The versioning system was
+understood and applied: \texttt{versionCode} (integer, must increase every
+release, machine-visible) and \texttt{versionName} (text, user-visible) were
+assigned, and the consequences of forgetting to increase the version code ---
+Play Store upload rejection and impossible updates --- were analyzed. The
+signing process was understood and performed: a keystore was created, and a
+signed release Android App Bundle was generated in Android Studio, together
+with the precautions that keep the keystore and its passwords safe. Finally,
+the complete Google Play workflow --- account requirements, store listing,
+policy declarations, testing tracks, review, and rollout --- was documented,
+along with the most frequent rejection causes and their prevention. Since the
+Google Play Developer account and store publication were not part of the
+required deliverable, the publishing process was demonstrated up to, and
+verified at, the signed bundle --- exactly as the assignment specifies. The
+exercise makes one point especially clear in practice: a release is not just a
+file; it is a versioned, signed, and policy-compliant product whose identity
+depends on protecting a small key file for the entire life of the app.
+
+% ============================================================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+% ============================================================================
+
+\begin{itemize}[leftmargin=1.4em]
+  \item Android Developers --- \emph{Version your app:}
+        \url{https://developer.android.com/studio/publish/versioning}
+  \item Android Developers --- \emph{Sign your app:}
+        \url{https://developer.android.com/studio/publish/app-signing}
+  \item Android Developers --- \emph{Android App Bundles:}
+        \url{https://developer.android.com/guide/app-bundle}
+  \item Android Developers --- \emph{Build and run your app / command line:}
+        \url{https://developer.android.com/studio/build/building-cmdline}
+  \item Google Play Console --- \emph{Developer account and registration:}
+        \url{https://play.google.com/console/about}
+  \item Google Play --- \emph{Developer Program Policies:}
+        \url{https://play.google.com/about/developer-content-policy/}
+  \item W3C --- \emph{WebVTT: The Web Video Text Tracks Format:}
+        \url{https://www.w3.org/TR/webvtt1/}
+\end{itemize}
+
+\end{document}

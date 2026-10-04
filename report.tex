@@ -1,0 +1,674 @@
+% ============================================================================
+%  Assignment: Android App Release and Google Play Publishing
+%  University Admission Login Screen - Complete Technical Report
+% ============================================================================
+%  HOW TO USE (Overleaf - free, no install needed):
+%   1. Go to https://www.overleaf.com  ->  New Project  ->  Upload Project
+%      and upload the prepared ZIP file (login-assignment-overleaf.zip).
+%   2. Replace the author name below with your real name/details.
+%   3. When you have the 4 phone screenshots, overwrite the placeholder images
+%      in images/ (keep the same file names) and recompile.
+%   4. Click "Recompile". The PDF is ready to submit.
+% ============================================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% -- Packages --
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\emergencystretch=4em
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{parskip}
+
+% -- Colors --
+\definecolor{codebg}{RGB}{245,245,248}
+\definecolor{codeframe}{RGB}{200,200,210}
+\definecolor{keyword}{RGB}{0,0,0}
+\definecolor{string}{RGB}{0,0,0}
+\definecolor{comment}{RGB}{0,0,0}
+\definecolor{accentblue}{RGB}{0,0,0}
+
+% -- Code listings style --
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=none,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{keyword}\bfseries,
+  stringstyle=\color{string},
+  commentstyle=\color{comment}\itshape,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  numbers=left,
+  numberstyle=\tiny\color{black},
+  numbersep=8pt,
+  xleftmargin=2em,
+  aboveskip=0.6em,
+  belowskip=0.6em,
+}
+
+% -- Header / Footer --
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% -- Section formatting --
+\titleformat{\section}{\fontsize{13.5}{16}\selectfont\bfseries\color{accentblue}}{\thesection}{0.6em}{}
+\titleformat{name=\section,numberless}{\fontsize{13.5}{16}\selectfont\bfseries\color{accentblue}}{}{0em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titleformat{\subsection}{\fontsize{13.5}{16}\selectfont\bfseries\color{accentblue!80!black}}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+% -- Hyperlinks --
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accentblue,
+  urlcolor=accentblue,
+  citecolor=accentblue,
+}
+
+% ============================================================================
+\begin{document}
+
+% -- Title Page --
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=0.5pt] ([shift={(0.85cm,0.85cm)}]current page.south west)
+        rectangle ([shift={(-0.85cm,-0.85cm)}]current page.north east);
+\end{tikzpicture}
+\fontfamily{ptm}\selectfont
+\centering
+\vspace*{1.5cm}
+
+\includegraphics[width=\textwidth]{images/logo.png}
+
+\vspace{3.8cm}
+
+{\fontsize{24}{28}\selectfont\bfseries\underline{ANDROID STUDIO THEORY}}\\[14pt]
+{\fontsize{24}{28}\selectfont\bfseries\underline{SEMESTER 5A}}
+
+\vspace{2.8cm}
+
+\begin{minipage}{0.45\textwidth}
+\raggedright
+\fontsize{15}{18}\selectfont
+Name. Saman Aziz\\[10pt]
+Semister.5th\\[10pt]
+Section.CS-5A\\[10pt]
+RegNo.242201002
+\end{minipage}
+
+\vspace{2.6cm}
+
+{\fontsize{18}{22}\selectfont Department of Computer Science}
+\end{titlepage}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+
+\newpage
+
+% ====================================================================
+\section{Introduction}
+% ====================================================================
+
+This report documents the complete process of building, versioning, signing,
+and preparing an Android application for release on the Google Play Store.
+The practical application used for this assignment is a simple
+\textbf{University Admission Student Login Screen} built inside Android Studio
+using the project \texttt{firstproject}.
+
+The report is organized into three main parts, matching the assignment
+tutorial structure:
+\begin{enumerate}
+  \item \textbf{Part 1:} Understanding APK versioning (\texttt{versionCode}
+        and \texttt{versionName}).
+  \item \textbf{Part 2:} Generating a signed release build (keystore, APK
+        vs.\ AAB, step-by-step process, and precautions).
+  \item \textbf{Part 3:} Publishing to the Google Play Store (developer
+        account, console workflow, common errors).
+  \item \textbf{Practical Task:} The login screen implementation, versioning,
+        keystore creation, signed AAB generation, and evidence screenshots.
+\end{enumerate}
+
+% ====================================================================
+\section{Part 1: APK Versioning}
+% ====================================================================
+
+\subsection{What are versionCode and versionName, and why are they important?}
+
+Every Android application has two version identifiers, both defined in the
+app-level \texttt{build.gradle} file inside the \texttt{defaultConfig} block:
+
+\begin{itemize}
+  \item \textbf{versionCode} (integer): An internal number that Android and
+        the Google Play Store use to determine whether one version is newer
+        than another. Users never see this number. Example: \texttt{1}, \texttt{2},
+        \texttt{3}, etc. Each new release uploaded to the Play Store
+        \emph{must} have a higher \texttt{versionCode} than the previous one.
+
+  \item \textbf{versionName} (string): A human-readable version label shown
+        to users on the Play Store listing and in the phone's app-info screen.
+        It can follow any format, but semantic versioning is standard.
+        Example: \texttt{"1.0"}, \texttt{"1.1"}, \texttt{"2.0-beta"}.
+\end{itemize}
+
+\textbf{Why they matter:}
+\begin{itemize}
+  \item The Play Store uses \texttt{versionCode} to enforce the rule that an
+        update must be strictly newer --- it rejects any upload where
+        \texttt{versionCode} is the same as or lower than the current live
+        version.
+  \item \texttt{versionName} tells users what version they are running and
+        what version is available to update to.
+  \item Together, they allow you to track releases internally (code) and
+        communicate changes externally (name).
+\end{itemize}
+
+\subsection{What happens if you don't increase the versionCode when updating?}
+
+If you try to upload a new APK or AAB to the Google Play Console with the
+\emph{same} \texttt{versionCode} as the currently published version, the
+Play Console will \textbf{reject} the upload with an error message such as:
+
+\begin{quote}
+\textit{``Version code 1 has already been used. Try another version code.''}
+\end{quote}
+
+Additionally, if a user already has version 1 installed and you somehow
+distribute a new build also numbered version 1, Android will refuse to
+install it as an update because the system sees no version increase.
+The solution is simple: always increment \texttt{versionCode} by at least 1
+before every new release.
+
+\subsection{Where can you find and edit these values in Android Studio?}
+
+\begin{enumerate}
+  \item Open the project in Android Studio.
+  \item In the left \textbf{Project} panel, navigate to:\\
+        \texttt{app} $\rightarrow$ \texttt{build.gradle} (the one labeled
+        \textit{Module: app}, not the project-level file).
+  \item Inside the file, find the \texttt{android \{ defaultConfig \{ ... \} \}}
+        block. The two lines are:
+\begin{lstlisting}[language=Java]
+versionCode 2          // integer, increment each release
+versionName "1.1"      // string, shown to users
+\end{lstlisting}
+  \item Edit the values, then click \textbf{Sync Now} (the yellow bar at the
+        top of the editor) so Gradle picks up the change.
+\end{enumerate}
+
+% ====================================================================
+\section{Part 2: Generating a Signed Build}
+% ====================================================================
+
+\subsection{What is a .jks (keystore) file, and why is it critical?}
+
+A \texttt{.jks} file (\textbf{Java KeyStore}) is a password-protected
+container that stores one or more cryptographic key pairs (private key +
+certificate). In Android development, the keystore is used to
+\textbf{digitally sign} your application.
+
+\textbf{Why it is critical:}
+\begin{itemize}
+  \item Android requires every app to be signed before installation. The
+        signature proves that the app genuinely came from the developer
+        who owns that key and that nobody tampered with the file.
+  \item The \textbf{first} version you publish to the Play Store is signed
+        with your key. Every subsequent \textbf{update} must be signed
+        with the \emph{same key}. If you lose the keystore, you can
+        never update that app again through normal means --- you would
+        have to publish a brand-new app listing.
+  \item The keystore is effectively your \textbf{identity as a developer}
+        for that app.
+\end{itemize}
+
+\subsection{What is the difference between .apk and .aab files?}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
+\toprule
+\textbf{Feature} & \textbf{APK (.apk)} & \textbf{AAB (.aab)} \\
+\midrule
+Full name & Android Package & Android App Bundle \\
+Contains & Complete, ready-to-install app & All code + all resources (optimized) \\
+Who builds the final APK? & Developer & Google Play (on the server) \\
+File size for user & Larger (includes everything) & Smaller (Play sends only what fits) \\
+Required by Play Store? & Accepted (legacy) & \textbf{Required since Aug 2021} \\
+Sideloading possible? & Yes (install directly) & No (needs Play or bundletool) \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of APK and AAB formats.}
+\end{table}
+
+The AAB format is now the standard for Play Store submissions. Google Play
+takes the AAB, generates optimized APKs for each device configuration
+(screen density, CPU architecture, language), and delivers only the relevant
+files to each user. This results in \textbf{smaller download sizes}.
+
+\subsection{Step-by-step: generating a signed release file in Android Studio}
+
+\begin{enumerate}
+  \item Open Android Studio and load your project.
+  \item Go to the menu: \textbf{Build} $\rightarrow$ \textbf{Generate Signed
+        Bundle / APK...}
+  \item Choose \textbf{Android App Bundle} (recommended) and click
+        \textbf{Next}.
+  \item \textbf{Keystore configuration:}
+    \begin{itemize}
+      \item If you already have a keystore: click \textbf{Choose existing...}
+            and browse to your \texttt{.jks} file.
+      \item If this is your first time: click \textbf{Create new...}, fill in
+            the keystore path, passwords, key alias, validity (at least 25
+            years / 10,000 days recommended), and your name/organization.
+    \end{itemize}
+  \item Enter the \textbf{Key store password} and \textbf{Key password}
+        (they can be the same for simplicity).
+  \item Click \textbf{Next}.
+  \item Select the build variant: \textbf{release}.
+  \item Click \textbf{Create}. Android Studio runs Gradle, signs the bundle,
+        and places the output file at:
+        \texttt{app/build/outputs/bundle/release/app-release.aab}
+  \item A notification appears at the bottom: ``\textit{Generate Signed Bundle:
+        app-release.aab}''. Click \textbf{locate} to open the output folder.
+\end{enumerate}
+
+\subsection{What precautions should you take with your keystore file and passwords?}
+
+\begin{enumerate}
+  \item \textbf{Back up the keystore} in at least two safe locations (e.g.,
+        an encrypted USB drive and a cloud vault). If you lose it, you lose
+        the ability to update your app.
+  \item \textbf{Never commit the keystore to public version control} (e.g.,
+        a public GitHub repository). Add \texttt{*.jks} to your
+        \texttt{.gitignore}.
+  \item \textbf{Use strong, unique passwords} for both the keystore and the
+        key alias. Store them in a password manager.
+  \item \textbf{Do not hard-code passwords} in \texttt{build.gradle} for
+        production apps. Use environment variables or a
+        \texttt{keystore.properties} file that is excluded from version
+        control. (In this assignment, we hard-coded them for simplicity
+        only.)
+  \item \textbf{Enable Google Play App Signing:} this lets Google hold an
+        additional ``upload key'' so that even if your local key is
+        compromised, Google can help you recover.
+\end{enumerate}
+
+% ====================================================================
+\section{Part 3: Publishing to Google Play}
+% ====================================================================
+
+\subsection{What is required to open a Google Play Developer account?}
+
+\begin{enumerate}
+  \item A \textbf{Google account} (Gmail).
+  \item A \textbf{one-time registration fee of \$25 USD}, paid by
+        credit or debit card (international payments must be enabled).
+        This is a lifetime fee --- not annual.
+  \item \textbf{Personal details:} full legal name, address, phone number,
+        and a public developer name.
+  \item \textbf{Identity verification:} Google now requires every developer
+        to verify their identity:
+    \begin{itemize}
+      \item Personal accounts: government-issued ID (CNIC, passport, etc.)
+            and proof of address.
+      \item Organization accounts: additionally, a D-U-N-S number or
+            equivalent business registration.
+    \end{itemize}
+  \item \textbf{Agreement to the Developer Distribution Agreement} and the
+        Google Play Developer Program Policies.
+\end{enumerate}
+
+\subsection{Major steps in publishing an app on the Google Play Console}
+
+\begin{enumerate}
+  \item \textbf{Create the app} in the Play Console: choose app name,
+        default language, app/game type, and free/paid.
+  \item \textbf{Complete the Store Listing:} app title, short and full
+        description, screenshots (phone, tablet, etc.), feature graphic
+        (1024$\times$500), app icon (512$\times$512), and category.
+  \item \textbf{Content Rating:} fill out the IARC questionnaire to receive
+        age-based content ratings (e.g., PEGI, ESRB).
+  \item \textbf{Pricing and Distribution:} set the app as free or paid,
+        choose the countries/regions where it will be available.
+  \item \textbf{App Content declarations:} privacy policy URL, ads
+        declaration, target audience and content, data safety section.
+  \item \textbf{Upload the signed AAB:} go to \textbf{Release} $\rightarrow$
+        \textbf{Production} $\rightarrow$ \textbf{Create new release},
+        upload the \texttt{.aab} file, add release notes.
+  \item \textbf{Review and Rollout:} click \textbf{Review release}, fix
+        any warnings, then click \textbf{Start rollout to Production}.
+  \item \textbf{Wait for Google review:} first-time apps are reviewed by
+        Google, which typically takes a few hours to several days.
+\end{enumerate}
+
+\subsection{Common errors or rejections during app submission}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}p{5cm}p{8cm}@{}}
+\toprule
+\textbf{Common Error} & \textbf{How to Avoid} \\
+\midrule
+versionCode not incremented &
+Always increase \texttt{versionCode} before each new upload. \\
+\addlinespace
+Missing privacy policy &
+Provide a valid privacy policy URL, especially if the app collects any data
+or uses permissions like camera, location, contacts. \\
+\addlinespace
+Incomplete store listing &
+Fill in all required fields: title, descriptions, screenshots for every
+required device type, and the feature graphic. \\
+\addlinespace
+Target API level too old &
+Google requires apps to target a recent API level (currently API 34+). Set
+\texttt{targetSdk} to the latest stable level. \\
+\addlinespace
+App crashes on review &
+Test the release build on a real device and multiple emulator configurations
+before uploading. \\
+\addlinespace
+Intellectual property violation &
+Do not use another company's name, logo, or trademarked terms in your app
+name, icon, or description. \\
+\addlinespace
+Deceptive behavior / malware flags &
+Avoid requesting unnecessary permissions. Clearly explain what the app does. \\
+\bottomrule
+\end{tabular}
+\caption{Common Play Store submission errors and how to avoid them.}
+\end{table}
+
+% ====================================================================
+\section{Practical Task: University Admission Login Screen}
+% ====================================================================
+
+This section demonstrates the practical component of the assignment. A simple
+login screen was built inside the existing Android Studio project
+\texttt{firstproject}, then versioned, signed, and built as a release AAB.
+
+\subsection{Application Overview}
+
+The application displays a \textbf{University Admission Student Login} screen
+with the following elements:
+\begin{itemize}
+  \item A university name header (``University Admission'') and subtitle
+        (``Student Login Portal'').
+  \item A \textbf{Student ID or Email} input field with Material Design
+        outlined style.
+  \item A \textbf{Password} input field with a visibility toggle icon.
+  \item A \textbf{LOGIN} button.
+  \item Simple validation: if either field is empty when LOGIN is tapped,
+        an error message appears below that field. If both fields are filled,
+        a success Toast message is shown.
+\end{itemize}
+
+\subsection{Project Structure}
+
+Figure~\ref{fig:project-structure} shows the complete project structure,
+highlighting the key files modified for this assignment.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{images/07-project-structure.png}
+  \caption{Project structure of \texttt{firstproject} showing all key files.}
+  \label{fig:project-structure}
+\end{figure}
+
+\subsection{Step 1: Version Settings (versionCode and versionName)}
+
+In \texttt{app/build.gradle}, inside the \texttt{defaultConfig} block, the
+version values were set for the login-feature release:
+
+\begin{lstlisting}[language=Java, caption={Version settings in app/build.gradle}]
+defaultConfig {
+    applicationId "com.example.firstproject"
+    minSdk 24
+    targetSdk 37
+    versionCode 2          // increased from 1 for the login-feature release
+    versionName "1.1"      // public version shown to users
+}
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{versionCode} was set to \textbf{2} (incremented from the
+        original value of 1).
+  \item \texttt{versionName} was set to \textbf{``1.1''} (indicating a minor
+        update from the original ``1.0'').
+\end{itemize}
+
+Figure~\ref{fig:build-gradle} shows the full \texttt{build.gradle} file
+with the version and signing configuration highlighted.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/05-build-gradle-version.png}
+  \caption{The \texttt{app/build.gradle} file showing \texttt{versionCode 2},
+           \texttt{versionName "1.1"}, and the signing configuration.}
+  \label{fig:build-gradle}
+\end{figure}
+
+\subsection{Step 2: Keystore Creation}
+
+A Java KeyStore file (\texttt{release-key.jks}) was created using the
+\texttt{keytool} command-line utility with the following parameters:
+
+\begin{lstlisting}[language=bash, caption={Keystore generation command}]
+keytool -genkeypair -v -keystore release-key.jks
+        -keyalg RSA -keysize 2048 -validity 10000
+        -alias release
+        -dname "CN=Student, OU=Assignment, O=University, L=City, C=PK"
+        -storepass Hello1234 -keypass Hello1234
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Algorithm:} RSA 2048-bit (industry standard).
+  \item \textbf{Validity:} 10,000 days (approximately 27 years).
+  \item \textbf{Alias:} \texttt{release}.
+  \item The keystore was placed at the project root for the build script
+        to reference via \texttt{rootProject.file("release-key.jks")}.
+\end{itemize}
+
+\subsection{Step 3: Signing Configuration in build.gradle}
+
+The signing configuration was added to \texttt{app/build.gradle} so that
+the release build is automatically signed:
+
+\begin{lstlisting}[language=Java, caption={Signing configuration in build.gradle}]
+signingConfigs {
+    release {
+        storeFile rootProject.file("release-key.jks")
+        storePassword "Hello1234"
+        keyAlias "release"
+        keyPassword "Hello1234"
+    }
+}
+
+buildTypes {
+    release {
+        signingConfig signingConfigs.release
+        optimization {
+            enable false
+        }
+    }
+}
+\end{lstlisting}
+
+\textbf{Note:} In a real production app, passwords should never be
+hard-coded in build files. They should be stored in a separate
+\texttt{keystore.properties} file excluded from version control.
+
+\subsection{Step 4: Generating the Signed Release AAB}
+
+The signed release AAB was generated using the Gradle command line:
+
+\begin{lstlisting}[language=bash, caption={Build command}]
+gradlew.bat assembleDebug bundleRelease
+\end{lstlisting}
+
+This command produced two outputs:
+\begin{itemize}
+  \item \textbf{Debug APK:} \texttt{app/build/outputs/apk/debug/app-debug.apk}
+        (5.6~MB) --- for testing on a phone.
+  \item \textbf{Signed Release AAB:}
+        \texttt{app/build/outputs/bundle/release/app-release.aab}
+        (4.0~MB) --- ready for Play Store upload.
+\end{itemize}
+
+Figure~\ref{fig:aab-file} shows the signed AAB file with its size,
+timestamp, and the keystore information.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/06-signed-aab-file.png}
+  \caption{The signed \texttt{app-release.aab} file (4064.3~KB),
+           built and signed with \texttt{release-key.jks}.}
+  \label{fig:aab-file}
+\end{figure}
+
+\subsection{Step 5: Login Screen Source Code}
+
+\subsubsection{Layout XML (activity\_main.xml)}
+
+The login screen layout uses Material Design components inside a
+\texttt{ScrollView} for proper behavior on small screens:
+
+\begin{lstlisting}[language=XML, caption={Key elements of activity\_main.xml}]
+<!-- University header -->
+<TextView
+    android:text="@string/university_name"
+    android:textSize="30sp"
+    android:textStyle="bold" />
+
+<!-- Student ID field (Material outlined style) -->
+<com.google.android.material.textfield.TextInputLayout
+    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+    android:hint="@string/hint_student_id">
+    <com.google.android.material.textfield.TextInputEditText
+        android:inputType="textEmailAddress" />
+</com.google.android.material.textfield.TextInputLayout>
+
+<!-- Password field (with eye toggle) -->
+<com.google.android.material.textfield.TextInputLayout
+    android:hint="@string/hint_password"
+    app:endIconMode="password_toggle">
+    <com.google.android.material.textfield.TextInputEditText
+        android:inputType="textPassword" />
+</com.google.android.material.textfield.TextInputLayout>
+
+<!-- LOGIN button -->
+<com.google.android.material.button.MaterialButton
+    android:text="@string/btn_login"
+    android:backgroundTint="@color/university_blue"
+    app:cornerRadius="12dp" />
+\end{lstlisting}
+
+\subsubsection{Java Logic (MainActivity.java)}
+
+The login validation logic is straightforward:
+
+\begin{lstlisting}[language=Java, caption={Login validation in MainActivity.java}]
+private void login() {
+    // Clear previous errors
+    idLayout.setError(null);
+    passwordLayout.setError(null);
+
+    String studentId = idInput.getText().toString().trim();
+    String password  = passwordInput.getText().toString();
+
+    if (studentId.isEmpty()) {
+        idLayout.setError("Please enter your Student ID or Email");
+        return;
+    }
+    if (password.isEmpty()) {
+        passwordLayout.setError("Please enter your password");
+        return;
+    }
+
+    // Both fields filled: show success
+    Toast.makeText(this, "Login successful! Welcome back.",
+                   Toast.LENGTH_SHORT).show();
+}
+\end{lstlisting}
+
+\subsection{Step 6: App Screenshots}
+
+The following screenshots show the app's four login states.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \includegraphics[height=6.2cm]{images/01-login-screen.png}
+    \caption{Login screen on first launch.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \includegraphics[height=6.2cm]{images/02-validation-errors.png}
+    \caption{Validation errors with empty fields.}
+  \end{subfigure}
+
+  \vspace{6pt}
+  \begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \includegraphics[height=6.2cm]{images/03-filled-form.png}
+    \caption{Form filled with Student ID and masked password.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \includegraphics[height=6.2cm]{images/04-login-success.png}
+    \caption{Success Toast after tapping LOGIN.}
+  \end{subfigure}
+  \caption{Application screenshots.}
+\end{figure}
+
+% ====================================================================
+\section{Conclusion}
+% ====================================================================
+
+This assignment covered the complete Android app release workflow:
+
+\begin{enumerate}
+  \item \textbf{Versioning:} Understanding \texttt{versionCode} (internal
+        integer for the system) and \texttt{versionName} (human-readable
+        string for users), and why incrementing \texttt{versionCode} is
+        mandatory for every update.
+  \item \textbf{Signing:} Creating a \texttt{.jks} keystore, configuring
+        the signing in \texttt{build.gradle}, and generating a signed
+        release AAB file that is ready for the Play Store.
+  \item \textbf{Publishing:} Understanding the Play Console requirements
+        (developer account, store listing, content rating, app content
+        declarations) and the common pitfalls that cause rejections.
+  \item \textbf{Practical demonstration:} Building a real University
+        Admission login screen, assigning proper version values, creating
+        a keystore, and producing a signed \texttt{app-release.aab} file
+        as evidence.
+\end{enumerate}
+
+The signed AAB file, the keystore, and the annotated build configuration
+demonstrate a working understanding of the full release pipeline from
+Android Studio to a Play Store--ready artifact.
+
+\end{document}
